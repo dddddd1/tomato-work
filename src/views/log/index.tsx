@@ -1,12 +1,13 @@
 /**
  * 日志管理
  */
-import React, { useEffect, useRef, useMemo } from 'react'
+import React, { useEffect, useRef, useMemo, useState } from 'react'
 import { useSetState } from 'ahooks'
 import Table from '@/components/table'
 import DetailDrawer from './DetailDrawer'
 import { serviceDeleteLog, serviceGetLogList } from '@/services/log'
-import { DatePicker, Button, Select, Form, Popconfirm, Dropdown } from 'antd'
+import { serviceGetTagList } from '@/services'
+import { DatePicker, Button, Select, Form, Popconfirm, Dropdown, Tag } from 'antd'
 import type { MenuProps } from 'antd'
 import { FORMAT_DATE, filterOption, isMobile } from '@/utils'
 import { DownOutlined } from '@ant-design/icons'
@@ -37,6 +38,43 @@ const LogPage = () => {
   const tableRef = useRef<any>(null)
   const dispatch = useAppDispatch()
   const companyAll = useAppSelector((state) => state.company.companyAll)
+  const [tagList, setTagList] = useState<Record<string, any>[]>([])
+
+  useEffect(() => {
+    serviceGetTagList({ moduleType: 'log' }).then((res: any) => {
+      setTagList(res.rows || [])
+    })
+  }, [])
+
+  const tagMap = useMemo(() => {
+    const map = new Map<string, Record<string, any>>()
+    tagList.forEach((tag) => {
+      map.set(tag.id, tag)
+    })
+    return map
+  }, [tagList])
+
+  const tagOptions = useMemo(() => {
+    return [
+      { label: '全部', value: '' },
+      ...tagList.map((tag) => ({
+        label: (
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                backgroundColor: tag.tagColor,
+              }}
+            />
+            {tag.tagName}
+          </span>
+        ),
+        value: tag.id,
+      })),
+    ]
+  }, [tagList])
 
   const memoizedCompanyAll = useMemo(() => {
     return [
@@ -65,6 +103,28 @@ const LogPage = () => {
     {
       title: '所属单位',
       dataIndex: 'companyName',
+    },
+    {
+      title: '标签',
+      dataIndex: 'tagIds',
+      width: 180,
+      render: (tagIds: string[]) => {
+        if (!tagIds || tagIds.length === 0) return '-'
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+            {tagIds.slice(0, 3).map((tagId: string) => {
+              const tag = tagMap.get(tagId)
+              if (!tag) return null
+              return (
+                <Tag key={tagId} color={tag.tagColor}>
+                  {tag.tagName}
+                </Tag>
+              )
+            })}
+            {tagIds.length > 3 && <Tag>+{tagIds.length - 3}</Tag>}
+          </div>
+        )
+      },
     },
     {
       title: '操作',
@@ -120,6 +180,10 @@ const LogPage = () => {
     }
     params.companyId = values.company || undefined
     params.logType = values.logType || undefined
+
+    if (values.tagId) {
+      params.tagIds = [values.tagId]
+    }
 
     return serviceGetLogList(params)
   }
@@ -204,6 +268,13 @@ const LogPage = () => {
                 style={{ width: 200 }}
                 filterOption={filterOption}
                 options={logOptions}
+              ></Select>
+            </Form.Item>
+
+            <Form.Item name="tagId" label="标签" initialValue="">
+              <Select
+                style={{ width: 150 }}
+                options={tagOptions}
               ></Select>
             </Form.Item>
           </div>

@@ -68,7 +68,9 @@ const DetailPage: FC = () => {
       if (inputHash === userConfigure?.privatePasswordHash) {
         setShowPasswordModal(false)
         form.resetFields()
-        loadMemorandum()
+        if (memorandum) {
+          setContent(memorandum.html)
+        }
       } else {
         message.error('密码错误')
       }
@@ -106,19 +108,17 @@ const DetailPage: FC = () => {
     })
   }
 
-  function loadMemorandum() {
-    if (!id) return
+  function processMemorandumData(res: any) {
+    setMemorandum(res)
+    const title = res.title || defaultTitle
+    document.title = `${title} - ${config.title}`
+    setTitle(title)
 
-    setLoading(true)
-    serviceGetMemorandumById(id)
-      .then((res) => {
-        setMemorandum(res)
-        const title = res.title || defaultTitle
-        document.title = `${title} - ${config.title}`
-        setTitle(title)
-        setContent(res.html)
-      })
-      .finally(() => setLoading(false))
+    if (res.isPrivate && userConfigure?.privatePasswordHash) {
+      setShowPasswordModal(true)
+    } else {
+      setContent(res.html)
+    }
   }
 
   useEffect(() => {
@@ -127,33 +127,23 @@ const DetailPage: FC = () => {
     setLoading(true)
     serviceGetMemorandumById(id)
       .then((res) => {
-        if (res.isPrivate) {
-          if (userConfigure?.privatePasswordHash) {
-            setShowPasswordModal(true)
-            setMemorandum(res)
-            setTitle(res.title || defaultTitle)
-            setLoading(false)
-          } else {
-            setMemorandum(res)
-            const title = res.title || defaultTitle
-            document.title = `${title} - ${config.title}`
-            setTitle(title)
-            setContent(res.html)
-            setLoading(false)
-          }
-        } else {
-          setMemorandum(res)
-          const title = res.title || defaultTitle
-          document.title = `${title} - ${config.title}`
-          setTitle(title)
-          setContent(res.html)
-          setLoading(false)
-        }
+        processMemorandumData(res)
+        setLoading(false)
       })
       .catch(() => {
         setLoading(false)
       })
   }, [id])
+
+  useEffect(() => {
+    if (memorandum && userConfigure) {
+      if (memorandum.isPrivate && userConfigure.privatePasswordHash) {
+        if (!showPasswordModal) {
+          setShowPasswordModal(true)
+        }
+      }
+    }
+  }, [memorandum, userConfigure])
 
   return (
     <>

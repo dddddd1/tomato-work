@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { Repository, Between, In } from 'typeorm'
+import { Repository, Between, In, Raw } from 'typeorm'
 import { CreateLogDto } from './dto/create-log.dto'
 import { UpdateLogDto } from './dto/update-log.dto'
 import { Log } from './entities/log.entity'
@@ -37,7 +37,7 @@ export class LogsService {
     rows: LogItem[]
     count: number
   }> {
-    const { companyId, logType, startDate, endDate, pageNo, pageSize } =
+    const { companyId, logType, startDate, endDate, pageNo, pageSize, tagIds } =
       getLogDto
     const query: any = { uid }
 
@@ -53,6 +53,13 @@ export class LogsService {
         dayjs(startDate).startOf('day').format('YYYY-MM-DD HH:mm:ss'),
         dayjs(endDate).endOf('day').format('YYYY-MM-DD HH:mm:ss'),
       )
+    }
+
+    if (tagIds && tagIds.length > 0) {
+      query['tagIds'] = Raw((alias) => {
+        const conditions = tagIds.map((tagId) => `FIND_IN_SET('${tagId}', ${alias})`).join(' OR ')
+        return conditions
+      })
     }
 
     const [rows, count] = await this.logsRepository.findAndCount({

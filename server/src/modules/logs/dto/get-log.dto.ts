@@ -1,4 +1,4 @@
-import { IsNumber, IsOptional, IsString, Matches } from 'class-validator'
+import { IsNumber, IsOptional, IsString, Matches, IsArray } from 'class-validator'
 import { dateValidator } from '@/utils/validatorUtils'
 import { PaginationDto } from '@/dtos/pagination.dto'
 
@@ -24,4 +24,9 @@ export class GetLogDto extends PaginationDto {
   @IsNumber()
   @IsOptional()
   logType?: number
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  tagIds?: string[]
 }

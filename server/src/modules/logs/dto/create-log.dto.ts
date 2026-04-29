@@ -6,6 +6,7 @@ import {
   Max,
   IsOptional,
   IsDate,
+  IsArray,
 } from 'class-validator'
 import { Type } from 'class-transformer'
 
@@ -40,4 +41,9 @@ export class CreateLogDto {
   @IsOptional()
   @IsString()
   summaryContent: string = ''
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tagIds?: string[]
 }

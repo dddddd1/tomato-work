@@ -2,7 +2,7 @@
  * 今日待办
  * @author xiejiahe
  */
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import './style.scss'
 import { useSetState } from 'ahooks'
 import NoData from '@/components/no-data/index'
@@ -10,7 +10,7 @@ import TaskItem from './TaskItem'
 import CreateTaskModal from './CreateTaskModal'
 import dayjs from 'dayjs'
 import { DatePicker, Button, Tag, Form } from 'antd'
-import { serviceGetTask } from '@/services'
+import { serviceGetTask, serviceGetTagList } from '@/services'
 import { FORMAT_DATE } from '@/utils'
 
 interface TaskProp {
@@ -48,6 +48,21 @@ const initialState: State = {
 const TodayTaskPage = () => {
   const [form] = Form.useForm()
   const [state, setState] = useSetState(initialState)
+  const [tagList, setTagList] = useState<Record<string, any>[]>([])
+
+  const tagMap = useMemo(() => {
+    const map = new Map<string, Record<string, any>>()
+    tagList.forEach((tag) => {
+      map.set(tag.id, tag)
+    })
+    return map
+  }, [tagList])
+
+  useEffect(() => {
+    serviceGetTagList({ moduleType: 'task' }).then((res: any) => {
+      setTagList(res.rows || [])
+    })
+  }, [])
 
   function getTask() {
     const values = form.getFieldsValue()
@@ -132,7 +147,7 @@ const TodayTaskPage = () => {
                     </Tag>
                   </div>
                   {state.data[key].map((item: any) => (
-                    <TaskItem key={item.id} data={item} onOk={getTask} />
+                    <TaskItem key={item.id} data={item} onOk={getTask} tagMap={tagMap} />
                   ))}
                 </div>
               )

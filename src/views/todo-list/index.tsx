@@ -92,7 +92,7 @@ const TodoListPage = () => {
       dataIndex: 'priority',
       width: 80,
       render: (priority: number) => {
-        const p = priority || 2
+        const p = priority !== undefined && priority !== null ? priority : 2
         return (
           <Tag color={PRIORITY[p].color}>{PRIORITY[p].text}</Tag>
         )

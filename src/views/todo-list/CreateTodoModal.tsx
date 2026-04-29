@@ -60,7 +60,7 @@ const CreateTodoModal: React.FC<Props> = function ({
       const values = await form.validateFields()
       const params = {
         content: values.content.trim(),
-        priority: values.priority || 2,
+        priority: values.priority !== undefined ? values.priority : 2,
         tagIds: values.tagIds || [],
       }
 

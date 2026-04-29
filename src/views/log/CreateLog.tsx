@@ -10,6 +10,7 @@ import {
   serviceUpdateLog,
   serviceGetLogById,
 } from '@/services/log'
+import { serviceGetTagList } from '@/services'
 import { LOCAL_STORAGE } from '@/constants'
 import { getAllCompany } from '@/store/companySlice'
 import { useAppDispatch, useAppSelector } from '@/hooks'
@@ -31,6 +32,7 @@ const CreateLogPage: React.FC = function () {
   const companyAll = useAppSelector((state) => state.company.companyAll)
   const [loading, setLoading] = useState(false)
   const [detail, setDetail] = useState<Record<string, any>>({})
+  const [tagList, setTagList] = useState<Record<string, any>[]>([])
   const dispatch = useAppDispatch()
   const type = params.type || detail.logType
 
@@ -46,6 +48,25 @@ const CreateLogPage: React.FC = function () {
       })),
     ]
   }, [companyAll])
+
+  const tagOptions = useMemo(() => {
+    return tagList.map((tag) => ({
+      label: (
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span
+            style={{
+              width: '12px',
+              height: '12px',
+              borderRadius: '50%',
+              backgroundColor: tag.tagColor,
+            }}
+          />
+          {tag.tagName}
+        </span>
+      ),
+      value: tag.id,
+    }))
+  }, [tagList])
 
   function goBack() {
     navigate('/home/log', { replace: true })
@@ -63,6 +84,7 @@ const CreateLogPage: React.FC = function () {
         planContent: values.planContent,
         summaryContent: values.summaryContent,
         companyId: values.companyId,
+        tagIds: values.tagIds || [],
       }
 
       setLoading(true)
@@ -93,6 +115,7 @@ const CreateLogPage: React.FC = function () {
           planContent: res.planContent,
           summaryContent: res.summaryContent,
           createdAt: dayjs(res.createdAt),
+          tagIds: res.tagIds || [],
         })
       })
     }
@@ -110,6 +133,9 @@ const CreateLogPage: React.FC = function () {
 
   useEffect(() => {
     dispatch(getAllCompany())
+    serviceGetTagList({ moduleType: 'log' }).then((res: any) => {
+      setTagList(res.rows || [])
+    })
   }, [])
 
   return (
@@ -147,6 +173,16 @@ const CreateLogPage: React.FC = function () {
           ]}
         >
           <DatePicker allowClear={false} className="!w-full" />
+        </Form.Item>
+
+        <Form.Item name="tagIds" label="标签" initialValue={detail.tagIds || []}>
+          <Select
+            mode="multiple"
+            placeholder="选择标签"
+            options={tagOptions}
+            allowClear
+            style={{ width: '100%' }}
+          />
         </Form.Item>
 
         <Form.Item name="doneContent" label={typeRecord.doneTitle}>

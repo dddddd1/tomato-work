@@ -66,7 +66,7 @@ const CreateTaskModal: React.FC<Props> = function ({
         date: dayjs(values.date).valueOf(),
         content: values.content.trim(),
         count: values.count,
-        priority: values.priority || 2,
+        priority: values.priority !== undefined ? values.priority : 2,
         tagIds: values.tagIds || [],
       }
 

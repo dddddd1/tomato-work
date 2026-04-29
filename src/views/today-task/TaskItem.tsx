@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import './style.scss'
 import { serviceDeleteTask, serviceUpdateTask } from '@/services'
 import { Card, Button, Rate, Popconfirm, Tag } from 'antd'
@@ -13,9 +13,10 @@ const PRIORITY: Record<number, { text: string; color: string }> = {
 interface Props {
   data: Record<string, any>
   onOk(): void
+  tagMap?: Map<string, Record<string, any>>
 }
 
-const TaskItem: React.FC<Props> = ({ data, onOk }) => {
+const TaskItem: React.FC<Props> = ({ data, onOk, tagMap }) => {
   function handleDelete() {
     serviceDeleteTask(data.id).then(() => {
       onOk()
@@ -38,7 +39,7 @@ const TaskItem: React.FC<Props> = ({ data, onOk }) => {
     })
   }
 
-  const priority = data.priority || 2
+  const priority = data.priority !== undefined && data.priority !== null ? data.priority : 2
   const priorityInfo = PRIORITY[priority]
 
   return (
@@ -63,11 +64,15 @@ const TaskItem: React.FC<Props> = ({ data, onOk }) => {
 
       {data.tagIds && data.tagIds.length > 0 && (
         <div style={{ marginBottom: 12 }}>
-          {data.tagIds.map((tagId: string, index: number) => (
-            <Tag key={tagId} style={{ marginRight: 4 }}>
-              标签{index + 1}
-            </Tag>
-          ))}
+          {data.tagIds.slice(0, 3).map((tagId: string) => {
+            const tag = tagMap?.get(tagId)
+            return (
+              <Tag key={tagId} color={tag?.tagColor || undefined} style={{ marginRight: 4 }}>
+                {tag?.tagName || `标签`}
+              </Tag>
+            )
+          })}
+          {data.tagIds.length > 3 && <Tag>+{data.tagIds.length - 3}</Tag>}
         </div>
       )}
 
