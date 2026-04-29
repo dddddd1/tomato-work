@@ -22,6 +22,7 @@ const Base = lazy(() => import('@/views/setting/base'))
 const InnerMessage = lazy(() => import('@/views/setting/inner-message'))
 const Notification = lazy(() => import('@/views/setting/notification'))
 const Account = lazy(() => import('@/views/setting/account'))
+const PasswordSetting = lazy(() => import('@/views/setting/password'))
 
 export function MainRoutes() {
   const _Login = (
@@ -262,6 +263,18 @@ export function MainRoutes() {
                   element={Account}
                   meta={{
                     title: '账号设置',
+                    requiresAuth: true,
+                  }}
+                />
+              ),
+            },
+            {
+              path: '/home/setting/password',
+              element: (
+                <PrivateRoute
+                  element={PasswordSetting}
+                  meta={{
+                    title: '密码锁设置',
                     requiresAuth: true,
                   }}
                 />

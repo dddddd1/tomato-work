@@ -1,0 +1,180 @@
+.focus-mode-view {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .focus-mode-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1;
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      color: white;
+    }
+
+    .exit-button {
+      color: white;
+      border-color: rgba(255, 255, 255, 0.3);
+
+      &:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  .focus-mode-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    z-index: 1;
+
+    .task-info {
+      text-align: center;
+      margin-bottom: 40px;
+
+      .task-title {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 500;
+        margin: 0;
+        max-width: 600px;
+        word-break: break-word;
+      }
+    }
+
+    .timer-display {
+      margin-bottom: 40px;
+
+      .timer-text {
+        font-size: 8rem;
+        font-weight: 300;
+        color: white;
+        font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        letter-spacing: 0.05em;
+      }
+    }
+
+    .timer-progress {
+      width: 400px;
+      margin-bottom: 40px;
+
+      :global {
+        .ant-progress-bg {
+          box-shadow: 0 0 20px rgba(134, 208, 104, 0.5);
+        }
+      }
+    }
+
+    .timer-actions {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 40px;
+
+      .action-button {
+        min-width: 120px;
+        height: 48px;
+        font-size: 1rem;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        &.complete-button {
+          background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+          border: none;
+
+          &:hover {
+            background: linear-gradient(135deg, #73d13d 0%, #52c41a 100%);
+          }
+        }
+      }
+    }
+
+    .focus-tips {
+      text-align: center;
+
+      p {
+        color: rgba(255, 255, 255, 0.8);
+        margin: 0;
+      }
+    }
+  }
+
+  .exit-warning {
+    p {
+      line-height: 1.6;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .focus-mode-view {
+    .focus-mode-header {
+      padding: 16px 20px;
+    }
+
+    .focus-mode-content {
+      padding: 20px;
+
+      .timer-display {
+        .timer-text {
+          font-size: 5rem;
+        }
+      }
+
+      .timer-progress {
+        width: 300px;
+      }
+
+      .timer-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+
+        .action-button {
+          min-width: 100px;
+          height: 44px;
+          font-size: 0.9rem;
+        }
+      }
+    }
+  }
+}

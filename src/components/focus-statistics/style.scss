@@ -1,0 +1,19 @@
+.focus-statistics {
+  .ant-card {
+    margin-bottom: 16px;
+  }
+
+  .monthly-summary {
+    .summary-content {
+      p {
+        margin: 0;
+        line-height: 1.8;
+      }
+    }
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 40px 20px;
+  }
+}

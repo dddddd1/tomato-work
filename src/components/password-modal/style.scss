@@ -1,0 +1,29 @@
+.password-modal {
+  :global {
+    .ant-modal-content {
+      border-radius: 12px;
+    }
+
+    .ant-modal-header {
+      border-radius: 12px 12px 0 0;
+      padding: 16px 24px;
+    }
+
+    .ant-modal-body {
+      padding: 24px;
+    }
+
+    .ant-modal-footer {
+      border-radius: 0 0 12px 12px;
+      padding: 12px 24px;
+    }
+  }
+
+  .password-modal-content {
+    .icon-wrapper {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 20px;
+    }
+  }
+}

@@ -9,6 +9,7 @@ import {
   UserOutlined,
   InsertRowLeftOutlined,
   SnippetsOutlined,
+  LockOutlined,
 } from '@ant-design/icons'
 
 export const HOME_SIDER_MENU_LIST = [
@@ -83,6 +84,10 @@ export const SETTING_SIDER_MENU_LIST = [
   {
     path: '/home/setting/base',
     name: '个人中心',
+  },
+  {
+    path: '/home/setting/password',
+    name: '密码锁设置',
   },
   {
     path: '/home/setting/innerMessage',

@@ -1,0 +1,33 @@
+.pomodoro-timer {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  margin-top: 12px;
+
+  .ant-card-body {
+    padding: 12px;
+  }
+
+  .timer-header {
+    color: #fff;
+  }
+
+  .timer-display {
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .timer-actions {
+    button {
+      border: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  .ant-progress-bg {
+    height: 8px !important;
+  }
+
+  .ant-progress-inner {
+    background: rgba(255, 255, 255, 0.3);
+  }
+}

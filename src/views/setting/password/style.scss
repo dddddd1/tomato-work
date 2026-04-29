@@ -1,0 +1,24 @@
+.password-setting {
+  .setting-card {
+    max-width: 800px;
+  }
+
+  .setting-info {
+    p {
+      line-height: 1.8;
+    }
+  }
+
+  .set-password-section,
+  .change-password-section {
+    .ant-form-item {
+      margin-bottom: 16px;
+    }
+  }
+
+  .reset-warning {
+    p {
+      line-height: 1.6;
+    }
+  }
+}

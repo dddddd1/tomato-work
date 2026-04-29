@@ -5,15 +5,21 @@ import React, { useState, useEffect } from 'react'
 import './style.scss'
 import dayjs from 'dayjs'
 import NoData from '@/components/no-data/index'
-import { Card, Button, Popconfirm, Spin } from 'antd'
+import { Card, Button, Popconfirm, Spin, Tag, Modal } from 'antd'
 import { useNavigate } from 'react-router'
 import { serviceGetMemorandum, serviceDeleteMemorandum } from '@/services'
 import { defaultTitle } from './constants'
+import { LockOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
+import { useAppSelector } from '@/hooks'
+import PasswordModal from '@/components/password-modal'
 
 const MemorandumPage: React.FC = () => {
   const navigate = useNavigate()
   const [list, setList] = useState([])
   const [loading, setLoading] = useState(true)
+  const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const [pendingMemorandumId, setPendingMemorandumId] = useState<string | null>(null)
+  const { isVerified } = useAppSelector((state) => state.password)
 
   function handleButton(
     buttonType: 0 | 1 | 2,
@@ -40,6 +46,12 @@ const MemorandumPage: React.FC = () => {
       return
     }
 
+    if (item.isPrivate && !isVerified) {
+      setPendingMemorandumId(item.id)
+      setShowPasswordModal(true)
+      return
+    }
+
     navigate(`/home/memorandum/update/${item.id}`)
   }
 
@@ -58,8 +70,26 @@ const MemorandumPage: React.FC = () => {
       .finally(() => setLoading(false))
   }
 
-  function goDetail(id: string) {
+  function goDetail(id: string, isPrivate: boolean) {
+    if (isPrivate && !isVerified) {
+      setPendingMemorandumId(id)
+      setShowPasswordModal(true)
+      return
+    }
     navigate(`/home/memorandum/detail/${id}`)
+  }
+
+  function handlePasswordSuccess() {
+    setShowPasswordModal(false)
+    if (pendingMemorandumId) {
+      navigate(`/home/memorandum/detail/${pendingMemorandumId}`)
+    }
+    setPendingMemorandumId(null)
+  }
+
+  function handlePasswordCancel() {
+    setShowPasswordModal(false)
+    setPendingMemorandumId(null)
   }
 
   useEffect(() => {
@@ -73,15 +103,29 @@ const MemorandumPage: React.FC = () => {
           <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.map((item: any) => (
               <Card
-                onClick={() => goDetail(item.id)}
-                title={item.title}
+                onClick={() => goDetail(item.id, item.isPrivate)}
+                title={
+                  <span className="flex items-center gap-2">
+                    {item.title}
+                    {item.isPrivate && (
+                      <Tag color="orange">
+                        <LockOutlined className="mr-1" />
+                        私密
+                      </Tag>
+                    )}
+                  </span>
+                }
                 hoverable
                 key={item.id}
               >
                 {item.updatedAt}
                 <div
                   className="content"
-                  dangerouslySetInnerHTML={{ __html: item.html }}
+                  dangerouslySetInnerHTML={{
+                    __html: item.isPrivate && !isVerified
+                      ? '<div class="private-content"><EyeInvisibleOutlined class="mr-1" />此内容为私密备忘录，需输入密码查看</div>'
+                      : item.html,
+                  }}
                 ></div>
                 <div className="button-group">
                   <Popconfirm
@@ -119,6 +163,14 @@ const MemorandumPage: React.FC = () => {
           )
         )}
       </div>
+
+      <PasswordModal
+        visible={showPasswordModal}
+        onSuccess={handlePasswordSuccess}
+        onCancel={handlePasswordCancel}
+        title="查看私密备忘录"
+        description="请输入密码以查看私密备忘录内容"
+      />
     </Spin>
   )
 }

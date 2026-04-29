@@ -1,17 +1,3 @@
-/**
- * @author xiejiahe <xjh22222228@gmail.com>
- * @example:
- * <Table
- *   // 配置ref用于调用父组件方法获取数据
- *   ref={tableRef}
- *
- *   // getData 接口函数获取数据，必须返回一个axios Promise 同时处理好数据
- *   getTableData={getData}
- *
- *   columns={tableColumns}
- * />
- */
-
 import React, { FC, useEffect, useImperativeHandle, useState } from 'react'
 import './style.scss'
 import { Table } from 'antd'
@@ -23,6 +9,8 @@ interface Props extends TableProps<any> {
   getTableData: (data: any) => Promise<any>
   onDelete?: (id: string) => Promise<any>
   onAdd?: () => void
+  onComplete?: (ids: string[]) => Promise<any>
+  onArchive?: (ids: string[]) => Promise<any>
   onRowSelectionChange?: (selectedRowKeys: string[], rows: any[]) => void
   toolbar?: React.ReactNode
   [key: string]: any
@@ -66,6 +54,8 @@ const TableFC: FC<Props> = ({
   getTableData,
   onDelete,
   onAdd,
+  onComplete,
+  onArchive,
   onRowSelectionChange,
   ref: tableRef,
   columns,
@@ -73,7 +63,7 @@ const TableFC: FC<Props> = ({
   ...props
 }) => {
   let rowSelection
-  const showRowSelection = onDelete
+  const showRowSelection = onDelete || onComplete || onArchive
   const [state, setState] = useState<State>(initialState)
 
   const { run: getData } = useDebounceFn(
@@ -96,7 +86,6 @@ const TableFC: FC<Props> = ({
       if (params.sorter?.order) {
         payload.sort = `${params.sorter.field}-${sortMap[params.sorter.order]}`
       }
-      // 调用父组件函数获取数据
       getTableData(payload)
         .then((res) => {
           setState((state) => ({
@@ -153,6 +142,7 @@ const TableFC: FC<Props> = ({
     pageSize: state.pagination.pageSize,
     filters: state.filters,
     sorter: state.sorter,
+    selectedRowKeys: state.selectedRowKeys,
   }))
 
   useEffect(() => {
@@ -172,9 +162,25 @@ const TableFC: FC<Props> = ({
   }, [columns])
 
   function handleDelete() {
-    if (!onDelete) return null
+    if (!onDelete || state.selectedRowKeys.length === 0) return null
     const selectedRowKeys = state.selectedRowKeys.join(',')
     onDelete(selectedRowKeys).then(() => {
+      setState({ ...state, selectedRowKeys: [] })
+      getData()
+    })
+  }
+
+  function handleComplete() {
+    if (!onComplete || state.selectedRowKeys.length === 0) return
+    onComplete(state.selectedRowKeys).then(() => {
+      setState({ ...state, selectedRowKeys: [] })
+      getData()
+    })
+  }
+
+  function handleArchive() {
+    if (!onArchive || state.selectedRowKeys.length === 0) return
+    onArchive(state.selectedRowKeys).then(() => {
       setState({ ...state, selectedRowKeys: [] })
       getData()
     })
@@ -194,9 +200,14 @@ const TableFC: FC<Props> = ({
     <React.Fragment>
       <Toolbar
         selectedRowKeys={state.selectedRowKeys}
+        selectedRows={state.tableDataSource.filter((row) =>
+          state.selectedRowKeys.includes(row.id),
+        )}
         toolbar={toolbar}
         onDelete={onDelete && handleDelete}
         onAdd={onAdd}
+        onComplete={onComplete && handleComplete}
+        onArchive={onArchive && handleArchive}
       />
 
       <Table

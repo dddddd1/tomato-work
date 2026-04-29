@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import './style.scss'
 import Editor from '@toast-ui/editor'
-import { Input, Button, message } from 'antd'
+import { Input, Button, message, Switch, Form, Checkbox } from 'antd'
 import { useNavigate, useParams } from 'react-router'
 import { defaultTitle } from './constants'
 import {
@@ -10,6 +10,9 @@ import {
   serviceGetMemorandumById,
   serviceUpdateMemorandum,
 } from '@/services'
+import { LockOutlined } from '@ant-design/icons'
+import { useAppSelector } from '@/hooks'
+import { encryptData } from '@/utils'
 
 let editor: Editor
 
@@ -18,6 +21,8 @@ const CreatePage: React.FC = () => {
   const { id } = useParams()
   const [title, setTitle] = useState(defaultTitle)
   const [loading, setLoading] = useState(false)
+  const [isPrivate, setIsPrivate] = useState(false)
+  const { isPasswordSet, isVerified, passwordHash } = useAppSelector((state) => state.password)
 
   function goBack() {
     navigate('/home/memorandum', { replace: true })
@@ -26,14 +31,21 @@ const CreatePage: React.FC = () => {
   function handleSubmit() {
     if (loading) return
 
-    // 创建或更新
-    const params = {
-      markdown: editor.getMarkdown(),
-      title,
-    }
-    if (!params.markdown) {
+    const markdown = editor.getMarkdown()
+    if (!markdown) {
       message.warning('实体内容不能为空')
       return
+    }
+
+    let processedMarkdown = markdown
+    if (isPrivate && passwordHash) {
+      processedMarkdown = encryptData(markdown, passwordHash)
+    }
+
+    const params = {
+      markdown: processedMarkdown,
+      title,
+      isPrivate,
     }
 
     setLoading(true)
@@ -62,6 +74,7 @@ const CreatePage: React.FC = () => {
       serviceGetMemorandumById(id)
         .then((res) => {
           setTitle(res.title)
+          setIsPrivate(res.isPrivate || false)
           editor.setMarkdown(res.markdown)
         })
         .finally(() => {
@@ -74,22 +87,49 @@ const CreatePage: React.FC = () => {
     init()
 
     return () => {
-      // 销毁实例
       editor?.destroy()
     }
   }, [])
 
+  const handlePrivateChange = (checked: boolean) => {
+    if (checked && !isPasswordSet) {
+      message.warning('请先在设置中设置密码锁密码')
+      return
+    }
+    if (checked && !isVerified) {
+      message.warning('请先验证密码后再创建私密备忘录')
+      return
+    }
+    setIsPrivate(checked)
+  }
+
   return (
     <div className="editor-page">
-      <Input
-        className="input-title"
-        placeholder={defaultTitle}
-        maxLength={50}
-        size="large"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        onBlur={() => !title && setTitle(defaultTitle)}
-      />
+      <div className="editor-header">
+        <Input
+          className="input-title"
+          placeholder={defaultTitle}
+          maxLength={50}
+          size="large"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={() => !title && setTitle(defaultTitle)}
+        />
+        <div className="private-option">
+          <Checkbox
+            checked={isPrivate}
+            onChange={(e) => handlePrivateChange(e.target.checked)}
+          >
+            <LockOutlined className="mr-1" />
+            设为私密备忘录
+          </Checkbox>
+          {isPrivate && (
+            <span className="text-xs text-gray-500 ml-2">
+              （内容将加密存储，查看需输入密码）
+            </span>
+          )}
+        </div>
+      </div>
       <div id="edit-section"></div>
       <div className="button-group">
         <Button onClick={goBack}>取消</Button>

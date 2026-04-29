@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react'
 import './style.scss'
 import Avatar from '@/components/avatar'
+import AudioPlayer from '@/components/audio-player'
 import dayjs from 'dayjs'
 import config from '@/config'
 import { Layout, Badge, Popover, Empty } from 'antd'
@@ -120,6 +121,9 @@ const HomeHeader: React.FC<Props> = function ({ collapsed, setCollapsed }) {
         )}
       </div>
       <ul className="right">
+        <li>
+          <AudioPlayer />
+        </li>
         <Popover content={MessageContent}>
           <li>
             <Badge dot={unReadCount > 0}>
