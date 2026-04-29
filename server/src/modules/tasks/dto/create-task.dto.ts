@@ -3,6 +3,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsBoolean,
   Min,
   Max,
 } from 'class-validator'
@@ -26,4 +27,14 @@ export class CreateTaskDto {
   @IsNumber()
   @Min(0)
   count?: number
+
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Max(3)
+  priority?: number
+
+  @IsOptional()
+  @IsBoolean()
+  isPinned?: boolean
 }

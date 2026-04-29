@@ -1,0 +1,13 @@
+.password-modal {
+  .password-hint {
+    display: block;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}

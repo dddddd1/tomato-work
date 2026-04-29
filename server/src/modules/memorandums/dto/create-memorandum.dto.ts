@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator'
+import { IsNotEmpty, IsNumber, IsOptional, IsString, IsBoolean } from 'class-validator'
 
 export class CreateMemorandumDto {
   @IsNotEmpty()
@@ -12,4 +12,8 @@ export class CreateMemorandumDto {
   @IsOptional()
   @IsNumber()
   sortIndex?: number
+
+  @IsOptional()
+  @IsBoolean()
+  isPrivate?: boolean
 }

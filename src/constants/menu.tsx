@@ -93,6 +93,10 @@ export const SETTING_SIDER_MENU_LIST = [
     name: '消息通知',
   },
   {
+    path: '/home/setting/security',
+    name: '安全设置',
+  },
+  {
     path: '/home/setting/account',
     name: '账号设置',
   },

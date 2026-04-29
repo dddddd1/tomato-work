@@ -8,10 +8,12 @@ import { useSetState } from 'ahooks'
 import NoData from '@/components/no-data/index'
 import TaskItem from './TaskItem'
 import CreateTaskModal from './CreateTaskModal'
+import { PRIORITY_FILTER, SORT_ORDER } from './constants'
 import dayjs from 'dayjs'
-import { DatePicker, Button, Tag, Form } from 'antd'
+import { DatePicker, Button, Tag, Form, Select, Radio } from 'antd'
 import { serviceGetTask } from '@/services'
 import { FORMAT_DATE } from '@/utils'
+import { LOCAL_STORAGE } from '@/constants'
 
 interface TaskProp {
   text: string
@@ -25,14 +27,29 @@ const TASK_TYPE = {
   unfinished: { text: '未完成', color: '#f50' },
 } satisfies Record<string, TaskProp>
 
+function getStoredSortOrder(): string {
+  const stored = localStorage.getItem(LOCAL_STORAGE.TASK_SORT_ORDER)
+  return stored || 'priorityDesc'
+}
+
+function getStoredPriorityFilter(): string | number {
+  const stored = localStorage.getItem(LOCAL_STORAGE.TASK_PRIORITY_FILTER)
+  if (stored === 'all' || stored === null) {
+    return 'all'
+  }
+  return Number(stored)
+}
+
 interface State {
   data: {
-    wait: TaskProp[]
-    process: TaskProp[]
-    finished: TaskProp[]
-    unfinished: TaskProp[]
+    wait: any[]
+    process: any[]
+    finished: any[]
+    unfinished: any[]
   }
   showCreateTaskModal: boolean
+  sortOrder: string
+  priorityFilter: string | number
 }
 
 const initialState: State = {
@@ -43,11 +60,52 @@ const initialState: State = {
     unfinished: [],
   },
   showCreateTaskModal: false,
+  sortOrder: getStoredSortOrder(),
+  priorityFilter: getStoredPriorityFilter(),
+}
+
+function sortTasks(tasks: any[], sortOrder: string): any[] {
+  return [...tasks].sort((a, b) => {
+    if (a.isPinned !== b.isPinned) {
+      return a.isPinned ? -1 : 1
+    }
+
+    switch (sortOrder) {
+      case 'priorityDesc':
+        return (b.priority || 2) - (a.priority || 2)
+      case 'priorityAsc':
+        return (a.priority || 2) - (b.priority || 2)
+      case 'createTimeDesc':
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      case 'createTimeAsc':
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      default:
+        return (b.priority || 2) - (a.priority || 2)
+    }
+  })
+}
+
+function filterTasksByPriority(tasks: any[], priorityFilter: string | number): any[] {
+  if (priorityFilter === 'all') {
+    return tasks
+  }
+  return tasks.filter((task) => (task.priority || 2) === priorityFilter)
 }
 
 const TodayTaskPage = () => {
   const [form] = Form.useForm()
   const [state, setState] = useSetState(initialState)
+
+  function processAndSetData(res: any) {
+    const processedData: any = {}
+    Object.keys(res).forEach((key) => {
+      let tasks = res[key] || []
+      tasks = filterTasksByPriority(tasks, state.priorityFilter)
+      tasks = sortTasks(tasks, state.sortOrder)
+      processedData[key] = tasks
+    })
+    setState({ data: processedData })
+  }
 
   function getTask() {
     const values = form.getFieldsValue()
@@ -56,7 +114,7 @@ const TodayTaskPage = () => {
       startDate: date,
       endDate: date,
     }).then((res: any) => {
-      setState({ data: res })
+      processAndSetData(res)
     })
   }
 
@@ -92,6 +150,30 @@ const TodayTaskPage = () => {
     getTask()
   }
 
+  function handleSortOrderChange(value: string) {
+    localStorage.setItem(LOCAL_STORAGE.TASK_SORT_ORDER, value)
+    setState({ sortOrder: value }, () => {
+      getTask()
+    })
+  }
+
+  function handlePriorityFilterChange(value: string | number) {
+    const storedValue = value === 'all' ? 'all' : String(value)
+    localStorage.setItem(LOCAL_STORAGE.TASK_PRIORITY_FILTER, storedValue)
+    setState({ priorityFilter: value }, () => {
+      getTask()
+    })
+  }
+
+  function hasData() {
+    return (
+      state.data.wait.length > 0 ||
+      state.data.process.length > 0 ||
+      state.data.finished.length > 0 ||
+      state.data.unfinished.length > 0
+    )
+  }
+
   useEffect(() => {
     initParams()
   }, [])
@@ -104,6 +186,20 @@ const TodayTaskPage = () => {
             <DatePicker allowClear={false} />
           </Form.Item>
 
+          <Form.Item label="优先级筛选">
+            <Select
+              value={state.priorityFilter}
+              onChange={handlePriorityFilterChange}
+              style={{ width: 120 }}
+            >
+              {Object.values(PRIORITY_FILTER).map((item) => (
+                <Select.Option key={item.value} value={item.value}>
+                  {item.text}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+
           <Form.Item>
             <Button type="primary" onClick={getTask}>
               查询
@@ -114,13 +210,21 @@ const TodayTaskPage = () => {
             <Button onClick={initParams}>重置</Button>
           </Form.Item>
         </Form>
+
+        <div className="sort-panel">
+          <span className="sort-label">排序方式：</span>
+          <Radio.Group value={state.sortOrder} onChange={(e) => handleSortOrderChange(e.target.value)}>
+            {Object.values(SORT_ORDER).map((item) => (
+              <Radio.Button key={item.value} value={item.value}>
+                {item.text}
+              </Radio.Button>
+            ))}
+          </Radio.Group>
+        </div>
       </div>
 
       <div className="wrapper">
-        {state.data.wait.length > 0 ||
-        state.data.process.length > 0 ||
-        state.data.finished.length > 0 ||
-        state.data.unfinished.length > 0 ? (
+        {hasData() ? (
           <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Object.keys(state.data).map((_key: any) => {
               const key = _key as keyof typeof TASK_TYPE
@@ -129,6 +233,7 @@ const TodayTaskPage = () => {
                   <div className="text-center">
                     <Tag color={TASK_TYPE[key].color}>
                       {TASK_TYPE[key].text}
+                      <span className="count-badge">({state.data[key].length})</span>
                     </Tag>
                   </div>
                   {state.data[key].map((item: any) => (

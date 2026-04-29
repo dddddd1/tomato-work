@@ -9,6 +9,12 @@ export const enum TaskType {
   UNCOMPLETED = 4,
 }
 
+export const enum TaskPriority {
+  LOW = 1,
+  MEDIUM = 2,
+  HIGH = 3,
+}
+
 @Entity('tasks')
 export class Task extends DateEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -32,4 +38,10 @@ export class Task extends DateEntity {
 
   @Column({ type: 'tinyint', default: 0, comment: '待办优先级, 0-5' })
   count: number
+
+  @Column({ type: 'tinyint', default: TaskPriority.MEDIUM, comment: '优先级: 1=低, 2=中, 3=高' })
+  priority: number
+
+  @Column({ name: 'is_pinned', default: false, comment: '是否置顶' })
+  isPinned: boolean
 }

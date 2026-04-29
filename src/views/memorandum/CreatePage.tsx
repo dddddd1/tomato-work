@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import './style.scss'
 import Editor from '@toast-ui/editor'
-import { Input, Button, message } from 'antd'
+import { Input, Button, message, Switch, Form } from 'antd'
 import { useNavigate, useParams } from 'react-router'
 import { defaultTitle } from './constants'
 import {
@@ -17,6 +17,7 @@ const CreatePage: React.FC = () => {
   const navigate = useNavigate()
   const { id } = useParams()
   const [title, setTitle] = useState(defaultTitle)
+  const [isPrivate, setIsPrivate] = useState(false)
   const [loading, setLoading] = useState(false)
 
   function goBack() {
@@ -30,6 +31,7 @@ const CreatePage: React.FC = () => {
     const params = {
       markdown: editor.getMarkdown(),
       title,
+      isPrivate,
     }
     if (!params.markdown) {
       message.warning('实体内容不能为空')
@@ -62,6 +64,7 @@ const CreatePage: React.FC = () => {
       serviceGetMemorandumById(id)
         .then((res) => {
           setTitle(res.title)
+          setIsPrivate(res.isPrivate || false)
           editor.setMarkdown(res.markdown)
         })
         .finally(() => {
@@ -90,6 +93,17 @@ const CreatePage: React.FC = () => {
         onChange={(e) => setTitle(e.target.value)}
         onBlur={() => !title && setTitle(defaultTitle)}
       />
+      <div className="private-toggle">
+        <Form.Item label="设为私密" className="mb-0">
+          <Switch
+            checked={isPrivate}
+            onChange={(checked) => setIsPrivate(checked)}
+          />
+          <span className="ml-2 text-gray-500 text-sm">
+            私密备忘录需要输入密码才能查看
+          </span>
+        </Form.Item>
+      </div>
       <div id="edit-section"></div>
       <div className="button-group">
         <Button onClick={goBack}>取消</Button>

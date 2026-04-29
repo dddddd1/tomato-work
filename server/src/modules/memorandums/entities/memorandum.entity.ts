@@ -17,4 +17,7 @@ export class Memorandum extends DateEntity {
 
   @Column({ type: 'longtext', nullable: true })
   markdown: string
+
+  @Column({ name: 'is_private', default: false })
+  isPrivate: boolean
 }

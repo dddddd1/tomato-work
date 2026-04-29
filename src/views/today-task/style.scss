@@ -1,6 +1,29 @@
 .today-task {
   .ant-tag {
     margin-bottom: 10px;
+
+    .count-badge {
+      margin-left: 4px;
+      opacity: 0.8;
+    }
+  }
+
+  .query-panel {
+    .ant-form-inline {
+      flex-wrap: wrap;
+      margin-bottom: 8px 0;
+    }
+
+    .sort-panel {
+      margin-top: 12px 0;
+      padding: 10px 0;
+      border-top: 1px dashed #e8e8e8;
+
+      .sort-label {
+        margin-right: 8px;
+        color: #666;
+      }
+    }
   }
 
   .task-component {
@@ -25,6 +48,41 @@
 // TaskItem
 .task-component {
   $padding: 15px;
+
+  &.pinned-task {
+    border: 2px solid #fa8c16;
+    background: #fff7e6;
+
+    .ant-card-head {
+      background: #fff7e6;
+      border-bottom-color: #ffd591;
+    }
+
+    .task-tags {
+      .ant-tag {
+        border-color: #fa8c16;
+      }
+    }
+  }
+
+  .ant-card-head {
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+
+      .task-tags {
+        display: flex;
+        gap: 4px;
+
+        .ant-tag {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+
   .ant-card-body {
     padding: $padding 0;
   }

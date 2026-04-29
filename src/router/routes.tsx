@@ -21,6 +21,7 @@ import CreateLog from '@/views/log/CreateLog'
 const Base = lazy(() => import('@/views/setting/base'))
 const InnerMessage = lazy(() => import('@/views/setting/inner-message'))
 const Notification = lazy(() => import('@/views/setting/notification'))
+const Security = lazy(() => import('@/views/setting/security'))
 const Account = lazy(() => import('@/views/setting/account'))
 
 export function MainRoutes() {
@@ -250,6 +251,18 @@ export function MainRoutes() {
                   element={Notification}
                   meta={{
                     title: '消息通知',
+                    requiresAuth: true,
+                  }}
+                />
+              ),
+            },
+            {
+              path: '/home/setting/security',
+              element: (
+                <PrivateRoute
+                  element={Security}
+                  meta={{
+                    title: '安全设置',
                     requiresAuth: true,
                   }}
                 />

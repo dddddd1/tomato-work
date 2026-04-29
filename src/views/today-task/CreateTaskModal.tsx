@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { isBefore } from '@/utils'
 import { serviceCreateTask } from '@/services'
-import { Modal, Form, Input, DatePicker, Rate } from 'antd'
+import { PRIORITY } from './constants'
+import { Modal, Form, Input, DatePicker, Rate, Radio } from 'antd'
 import dayjs from 'dayjs'
 
 type Props = {
@@ -27,6 +28,7 @@ const CreateTaskModal: React.FC<Props> = function ({
         date: dayjs(values.date).valueOf(),
         content: values.content.trim(),
         count: values.count,
+        priority: values.priority,
       }
 
       setSubmitting(true)
@@ -84,13 +86,33 @@ const CreateTaskModal: React.FC<Props> = function ({
         </Form.Item>
 
         <Form.Item
-          label="优先级别"
+          label="优先级"
+          name="priority"
+          initialValue={2}
+          rules={[
+            {
+              required: true,
+              message: '请选择优先级',
+            },
+          ]}
+        >
+          <Radio.Group>
+            {Object.values(PRIORITY).map((item) => (
+              <Radio.Button key={item.value} value={item.value}>
+                <span style={{ color: item.color }}>{item.text}</span>
+              </Radio.Button>
+            ))}
+          </Radio.Group>
+        </Form.Item>
+
+        <Form.Item
+          label="重要程度"
           name="count"
           initialValue={5}
           rules={[
             {
               required: true,
-              message: '请选择优先级',
+              message: '请选择重要程度',
             },
           ]}
         >
