@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { Repository, Between, In } from 'typeorm'
+import { Repository, Between, In, MoreThanOrEqual, Raw } from 'typeorm'
 import { CreateTodoListDto } from './dto/create-todo-list.dto'
 import { UpdateTodoListDto } from './dto/update-todo-list.dto'
 import { TodoList } from './entities/todo-list.entity'
@@ -35,6 +35,10 @@ export class TodoListsService {
       startDate: start,
       endDate: end,
       status,
+      priority,
+      tagIds,
+      sortField,
+      sortOrder,
       pageNo,
       pageSize = PAGE_SIZE,
     } = getTodoListDto
@@ -47,17 +51,34 @@ export class TodoListsService {
       ? dayjs(end).endOf('day').format(format)
       : dayjs().endOf('year').format(format)
 
-    const where = {
+    const where: any = {
       uid,
       createdAt: Between(startDate, endDate) as unknown as Date,
     }
     if (status) {
       where['status'] = status
     }
+    if (priority) {
+      where['priority'] = priority
+    }
+    if (tagIds && tagIds.length > 0) {
+      where['tagIds'] = Raw((alias) => {
+        const conditions = tagIds.map((tagId) => `FIND_IN_SET('${tagId}', ${alias})`).join(' OR ')
+        return conditions
+      })
+    }
+
+    const order: any = { createdAt: 'DESC' }
+    if (sortField) {
+      const validSortFields = ['createdAt', 'updatedAt', 'priority', 'status']
+      if (validSortFields.includes(sortField)) {
+        order[sortField] = sortOrder === 'ASC' ? 'ASC' : 'DESC'
+      }
+    }
 
     const [rows, count] = await this.todoListsRepository.findAndCount({
       where,
-      order: { createdAt: 'DESC' },
+      order,
       skip: pageNo ? pageNo * pageSize : undefined,
       take: pageNo ? pageSize : undefined,
     })

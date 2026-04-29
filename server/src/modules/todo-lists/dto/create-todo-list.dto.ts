@@ -1,4 +1,10 @@
-import { IsNumber, IsOptional, IsString, IsIn } from 'class-validator'
+import {
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsIn,
+  IsArray,
+} from 'class-validator'
 
 export class CreateTodoListDto {
   @IsOptional()
@@ -9,4 +15,14 @@ export class CreateTodoListDto {
   @IsNumber()
   @IsIn([1, 2])
   status?: number
+
+  @IsOptional()
+  @IsNumber()
+  @IsIn([1, 2, 3])
+  priority?: number
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tagIds?: string[]
 }

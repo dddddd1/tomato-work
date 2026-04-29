@@ -1,8 +1,14 @@
 import React from 'react'
 import './style.scss'
 import { serviceDeleteTask, serviceUpdateTask } from '@/services'
-import { Card, Button, Rate, Popconfirm } from 'antd'
+import { Card, Button, Rate, Popconfirm, Tag } from 'antd'
 import { formatDateTime } from '@/utils'
+
+const PRIORITY: Record<number, { text: string; color: string }> = {
+  1: { text: '低', color: '#8c8c8c' },
+  2: { text: '中', color: '#1890ff' },
+  3: { text: '高', color: '#f5222d' },
+}
 
 interface Props {
   data: Record<string, any>
@@ -32,14 +38,38 @@ const TaskItem: React.FC<Props> = ({ data, onOk }) => {
     })
   }
 
+  const priority = data.priority || 2
+  const priorityInfo = PRIORITY[priority]
+
   return (
-    <Card title="我的待办" hoverable className="task-component">
+    <Card
+      title={
+        <span>
+          我的待办
+          <Tag color={priorityInfo.color} style={{ marginLeft: 8 }}>
+            {priorityInfo.text}
+          </Tag>
+        </span>
+      }
+      hoverable
+      className="task-component"
+    >
       <p className="content">{data.content}</p>
       <div className="level">
-        <span>优先级别：</span>
+        <span>重要程度：</span>
         <Rate value={data.count} disabled></Rate>
         <p className="!mt-2.5">创建时间: {formatDateTime(data.date)}</p>
       </div>
+
+      {data.tagIds && data.tagIds.length > 0 && (
+        <div style={{ marginBottom: 12 }}>
+          {data.tagIds.map((tagId: string, index: number) => (
+            <Tag key={tagId} style={{ marginRight: 4 }}>
+              标签{index + 1}
+            </Tag>
+          ))}
+        </div>
+      )}
 
       <div className="button-wrapper">
         <Popconfirm

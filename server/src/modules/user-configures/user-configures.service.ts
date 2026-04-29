@@ -22,6 +22,9 @@ export class UserConfiguresService {
         isTaskNotify: true,
         isMatterNotify: true,
         serverChanSckey: '',
+        privatePasswordHash: '',
+        privatePasswordQuestion: '',
+        privatePasswordAnswer: '',
       })
 
       await this.userConfiguresRepository.save(userConfigure)

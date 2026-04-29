@@ -1,4 +1,10 @@
-import { IsNumber, IsOptional, IsString, Matches } from 'class-validator'
+import {
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  IsArray,
+} from 'class-validator'
 import { dateValidator } from '@/utils/validatorUtils'
 import { PaginationDto } from '@/dtos/pagination.dto'
 
@@ -16,4 +22,21 @@ export class GetTodoListDto extends PaginationDto {
   @IsNumber()
   @IsOptional()
   status?: number
+
+  @IsNumber()
+  @IsOptional()
+  priority?: number
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  tagIds?: string[]
+
+  @IsString()
+  @IsOptional()
+  sortField?: string
+
+  @IsString()
+  @IsOptional()
+  sortOrder?: string
 }

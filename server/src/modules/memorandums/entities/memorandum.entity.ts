@@ -17,4 +17,10 @@ export class Memorandum extends DateEntity {
 
   @Column({ type: 'longtext', nullable: true })
   markdown: string
+
+  @Column({ name: 'is_private', default: false, comment: '是否为私密备忘录' })
+  isPrivate: boolean
+
+  @Column({ name: 'tag_ids', type: 'simple-array', nullable: true, comment: '标签ID列表' })
+  tagIds: string[]
 }

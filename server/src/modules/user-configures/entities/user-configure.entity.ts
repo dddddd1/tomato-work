@@ -21,4 +21,25 @@ export class UserConfigure extends DateEntity {
     comment: '企业微信API KEY',
   })
   serverChanSckey: string
+
+  @Column({
+    name: 'private_password_hash',
+    default: '',
+    comment: '私密备忘录密码哈希',
+  })
+  privatePasswordHash: string
+
+  @Column({
+    name: 'private_password_question',
+    default: '',
+    comment: '私密备忘录密码提示问题',
+  })
+  privatePasswordQuestion: string
+
+  @Column({
+    name: 'private_password_answer',
+    default: '',
+    comment: '私密备忘录密码提示答案（加密）',
+  })
+  privatePasswordAnswer: string
 }

@@ -22,6 +22,8 @@ const Base = lazy(() => import('@/views/setting/base'))
 const InnerMessage = lazy(() => import('@/views/setting/inner-message'))
 const Notification = lazy(() => import('@/views/setting/notification'))
 const Account = lazy(() => import('@/views/setting/account'))
+const TagSetting = lazy(() => import('@/views/setting/tag'))
+const PrivacySetting = lazy(() => import('@/views/setting/privacy'))
 
 export function MainRoutes() {
   const _Login = (
@@ -262,6 +264,30 @@ export function MainRoutes() {
                   element={Account}
                   meta={{
                     title: '账号设置',
+                    requiresAuth: true,
+                  }}
+                />
+              ),
+            },
+            {
+              path: '/home/setting/tag',
+              element: (
+                <PrivateRoute
+                  element={TagSetting}
+                  meta={{
+                    title: '标签管理',
+                    requiresAuth: true,
+                  }}
+                />
+              ),
+            },
+            {
+              path: '/home/setting/privacy',
+              element: (
+                <PrivateRoute
+                  element={PrivacySetting}
+                  meta={{
+                    title: '私密设置',
                     requiresAuth: true,
                   }}
                 />

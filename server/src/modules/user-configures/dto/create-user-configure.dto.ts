@@ -12,4 +12,16 @@ export class CreateUserConfigureDto {
   @IsOptional()
   @IsString()
   serverChanSckey?: string
+
+  @IsOptional()
+  @IsString()
+  privatePasswordHash?: string
+
+  @IsOptional()
+  @IsString()
+  privatePasswordQuestion?: string
+
+  @IsOptional()
+  @IsString()
+  privatePasswordAnswer?: string
 }

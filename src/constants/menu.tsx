@@ -9,6 +9,8 @@ import {
   UserOutlined,
   InsertRowLeftOutlined,
   SnippetsOutlined,
+  TagsOutlined,
+  LockOutlined,
 } from '@ant-design/icons'
 
 export const HOME_SIDER_MENU_LIST = [
@@ -95,5 +97,13 @@ export const SETTING_SIDER_MENU_LIST = [
   {
     path: '/home/setting/account',
     name: '账号设置',
+  },
+  {
+    path: '/home/setting/tag',
+    name: '标签管理',
+  },
+  {
+    path: '/home/setting/privacy',
+    name: '私密设置',
   },
 ]

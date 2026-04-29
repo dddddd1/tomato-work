@@ -21,6 +21,7 @@ import { GuardsModule } from './guards/guards.module'
 import { CommonModule } from './modules/common/common.module'
 import { GlobalModulesModule } from './global-modules/global-modules.module'
 import { SystemModule } from './modules/system/system.module'
+import { TagsModule } from './modules/tags/tags.module'
 import * as path from 'node:path'
 import * as dotenv from 'dotenv'
 import * as fs from 'node:fs'
@@ -111,6 +112,7 @@ export const configuration = () => {
     GuardsModule,
     CommonModule,
     SystemModule,
+    TagsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

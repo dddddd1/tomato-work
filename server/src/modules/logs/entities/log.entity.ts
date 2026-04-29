@@ -26,4 +26,7 @@ export class Log extends DateEntity {
 
   @Column({ name: 'summary_content', type: 'text' })
   summaryContent: string
+
+  @Column({ name: 'tag_ids', type: 'simple-array', nullable: true, comment: '标签ID列表' })
+  tagIds: string[]
 }

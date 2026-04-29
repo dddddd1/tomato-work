@@ -1,7 +1,7 @@
 /**
  * 活动清单
  */
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useMemo, useState } from 'react'
 import { useSetState } from 'ahooks'
 import Table from '@/components/table'
 import CreateTodoModal from './CreateTodoModal'
@@ -9,9 +9,10 @@ import {
   serviceGetTodoList,
   serviceDeleteTodoList,
   serviceUpdateTodoList,
+  serviceGetTagList,
 } from '@/services'
-import { STATUS } from './constants'
-import { DatePicker, Button, Tag, Form, Popconfirm } from 'antd'
+import { STATUS, PRIORITY } from './constants'
+import { DatePicker, Button, Tag, Form, Popconfirm, Select, Radio } from 'antd'
 import { FORMAT_DATE, formatDateMinute, DATE_YEAR, isMobile } from '@/utils'
 
 const noMobile = !isMobile()
@@ -28,10 +29,55 @@ const initState: State = {
   currentRowData: null,
 }
 
+const priorityOptions = [
+  { label: '全部', value: 0 },
+  { label: <span style={{ color: PRIORITY[3].color }}>高</span>, value: 3 },
+  { label: <span style={{ color: PRIORITY[2].color }}>中</span>, value: 2 },
+  { label: <span style={{ color: PRIORITY[1].color }}>低</span>, value: 1 },
+]
+
 const TodoListPage = () => {
   const [form] = Form.useForm()
   const [state, setState] = useSetState(initState)
   const tableRef = useRef<any>(null)
+  const [tagList, setTagList] = useState<Record<string, any>[]>([])
+
+  useEffect(() => {
+    serviceGetTagList({ moduleType: 'todo' }).then((res: any) => {
+      setTagList(res.rows || [])
+    })
+  }, [])
+
+  const tagMap = useMemo(() => {
+    const map = new Map<string, Record<string, any>>()
+    tagList.forEach((tag) => {
+      map.set(tag.id, tag)
+    })
+    return map
+  }, [tagList])
+
+  const tagOptions = useMemo(() => {
+    return [
+      { label: '全部', value: '' },
+      ...tagList.map((tag) => ({
+        label: (
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{
+                width: '12px',
+                height: '12px',
+                borderRadius: '50%',
+                backgroundColor: tag.tagColor,
+              }}
+            />
+            {tag.tagName}
+          </span>
+        ),
+        value: tag.id,
+      })),
+    ]
+  }, [tagList])
+
   const tableColumns: any[] = [
     {
       title: '状态',
@@ -40,6 +86,39 @@ const TodoListPage = () => {
       render: (status: number) => (
         <Tag color={STATUS[status].color}>{STATUS[status].text}</Tag>
       ),
+    },
+    {
+      title: '优先级',
+      dataIndex: 'priority',
+      width: 80,
+      render: (priority: number) => {
+        const p = priority || 2
+        return (
+          <Tag color={PRIORITY[p].color}>{PRIORITY[p].text}</Tag>
+        )
+      },
+    },
+    {
+      title: '标签',
+      dataIndex: 'tagIds',
+      width: 180,
+      render: (tagIds: string[]) => {
+        if (!tagIds || tagIds.length === 0) return '-'
+        return (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+            {tagIds.slice(0, 3).map((tagId: string) => {
+              const tag = tagMap.get(tagId)
+              if (!tag) return null
+              return (
+                <Tag key={tagId} color={tag.tagColor}>
+                  {tag.tagName}
+                </Tag>
+              )
+            })}
+            {tagIds.length > 3 && <Tag>+{tagIds.length - 3}</Tag>}
+          </div>
+        )
+      },
     },
     {
       title: '创建时间',
@@ -90,6 +169,19 @@ const TodoListPage = () => {
       params.endDate = values.date[1].format(FORMAT_DATE)
     }
 
+    if (values.priority && values.priority > 0) {
+      params.priority = values.priority
+    }
+
+    if (values.tagId) {
+      params.tagIds = [values.tagId]
+    }
+
+    if (values.sortField) {
+      params.sortField = values.sortField
+      params.sortOrder = values.sortOrder || 'DESC'
+    }
+
     return serviceGetTodoList(params).then((res) => {
       res.rows.map((item: any) => {
         item.createdAt = formatDateMinute(item.createdAt)
@@ -115,17 +207,14 @@ const TodoListPage = () => {
 
   function handleActionButton(buttonType: number, row: any) {
     switch (buttonType) {
-      // 编辑
       case 0:
         setState({ showCreateTodoModal: true, currentRowData: row })
         break
-      // 删除
       case 1:
         serviceDeleteTodoList(row.id).then(() => {
           tableRef.current.getTableData()
         })
         break
-      // 状态
       case 2:
         serviceUpdateTodoList(row.id, { status: 2 }).then(() => {
           tableRef.current.getTableData()
@@ -149,6 +238,32 @@ const TodoListPage = () => {
         >
           <Form.Item name="date" label="查询日期" initialValue={DATE_YEAR}>
             <RangePicker allowClear />
+          </Form.Item>
+
+          <Form.Item name="priority" label="优先级" initialValue={0}>
+            <Select options={priorityOptions} style={{ width: 120 }} />
+          </Form.Item>
+
+          <Form.Item name="tagId" label="标签" initialValue="">
+            <Select options={tagOptions} style={{ width: 150 }} />
+          </Form.Item>
+
+          <Form.Item name="sortField" label="排序" initialValue="">
+            <Select
+              options={[
+                { label: '默认', value: '' },
+                { label: '优先级', value: 'priority' },
+                { label: '创建时间', value: 'createdAt' },
+              ]}
+              style={{ width: 100 }}
+            />
+          </Form.Item>
+
+          <Form.Item name="sortOrder" label="排序方式" initialValue="DESC">
+            <Radio.Group buttonStyle="solid">
+              <Radio.Button value="DESC">降序</Radio.Button>
+              <Radio.Button value="ASC">升序</Radio.Button>
+            </Radio.Group>
           </Form.Item>
 
           <Form.Item>
